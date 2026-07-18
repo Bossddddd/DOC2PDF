@@ -6,6 +6,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libreoffice \
     libreoffice-writer \
     libreoffice-l10n-th \
+    libthai0 \
+    libthai-data \
+    hunspell-th \
     fontconfig \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
