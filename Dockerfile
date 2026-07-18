@@ -8,10 +8,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fonts-thai-tlwg \
     git \
     fontconfig \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# ดาวน์โหลดและติดตั้งฟอนต์ TH Sarabun New ด้วย Git
-RUN git clone --depth 1 https://github.com/Phonbopit/sarabun-webfont.git && \
+# ดาวน์โหลดและติดตั้งฟอนต์ TH Sarabun New ด้วย Git (ปิดตรวจ SSL กันเหนียว)
+RUN git -c http.sslVerify=false clone --depth 1 https://github.com/Phonbopit/sarabun-webfont.git && \
     mkdir -p /usr/share/fonts/truetype/sarabun && \
     cp sarabun-webfont/fonts/*.ttf /usr/share/fonts/truetype/sarabun/ && \
     rm -rf sarabun-webfont && \
