@@ -21,6 +21,11 @@ RUN git -c http.sslVerify=false clone --depth 1 https://github.com/Phonbopit/sar
 # กำหนดโฟลเดอร์ทำงานภายใน Docker
 WORKDIR /app
 
+# ตั้งค่าให้ระบบรู้จักฟอนต์ TH Sarabun PSK
+COPY local.conf /etc/fonts/conf.d/99-local.conf
+COPY fonts/ /usr/share/fonts/truetype/sarabun-offline/
+RUN fc-cache -fv
+
 # คัดลอกไฟล์ package.json มาติดตั้ง dependencies ก่อน
 COPY package*.json ./
 RUN npm install --production
