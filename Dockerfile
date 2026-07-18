@@ -1,26 +1,30 @@
 # ใช้ Node.js เวอร์ชันล่าสุดเป็นฐาน
 FROM node:20-bullseye-slim
 
-# อัปเดตระบบและติดตั้ง LibreOffice พร้อมแพ็กเกจภาษาไทย และฟอนต์ภาษาไทยพื้นฐานกันเหนียว
+# อัปเดตระบบและติดตั้ง LibreOffice พร้อมแพ็กเกจภาษาไทย
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libreoffice \
     libreoffice-writer \
     libreoffice-l10n-th \
-    fonts-thai-tlwg \
-    git \
     fontconfig \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# ดาวน์โหลดและติดตั้งฟอนต์ TH Sarabun New แบบอัตโนมัติ
-RUN git -c http.sslVerify=false clone --depth 1 https://github.com/Phonbopit/sarabun-webfont.git && \
-    mkdir -p /usr/share/fonts/truetype/sarabun && \
-    cp sarabun-webfont/fonts/*.ttf /usr/share/fonts/truetype/sarabun/ && \
-    rm -rf sarabun-webfont && \
-    fc-cache -fv
-
 # กำหนดโฟลเดอร์ทำงานภายใน Docker
 WORKDIR /app
+
+# ติดตั้งฟอนต์ TH SarabunPSK ของแท้จากเครื่อง
+COPY fonts/THSarabunPSK*.ttf /usr/share/fonts/truetype/th-sarabun-psk/
+RUN fc-cache -fv
+
+# สร้าง LibreOffice user profile ที่เปิด CTL (Thai) ไว้แล้ว
+RUN mkdir -p /tmp/libreoffice-profile/user/registrymodifications.xcu_dir && \
+    echo '<?xml version="1.0" encoding="UTF-8"?>' > /tmp/libreoffice-profile/user/registrymodifications.xcu && \
+    echo '<oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' >> /tmp/libreoffice-profile/user/registrymodifications.xcu && \
+    echo '<item oor:path="/org.openoffice.Office.Linguistic/General"><prop oor:name="DefaultLocale" oor:op="fuse"><value>th</value></prop></item>' >> /tmp/libreoffice-profile/user/registrymodifications.xcu && \
+    echo '<item oor:path="/org.openoffice.Office.Common/I18N/CTL"><prop oor:name="CTLFont" oor:op="fuse"><value>true</value></prop></item>' >> /tmp/libreoffice-profile/user/registrymodifications.xcu && \
+    echo '<item oor:path="/org.openoffice.Office.Common/I18N/CTL"><prop oor:name="CTLSequenceChecking" oor:op="fuse"><value>true</value></prop></item>' >> /tmp/libreoffice-profile/user/registrymodifications.xcu && \
+    echo '</oor:items>' >> /tmp/libreoffice-profile/user/registrymodifications.xcu
 
 # คัดลอกไฟล์ package.json มาติดตั้ง dependencies ก่อน
 COPY package*.json ./

@@ -1,11 +1,8 @@
 const express = require('express');
 const multer = require('multer');
-const libre = require('libreoffice-convert');
 const path = require('path');
 const fs = require('fs');
-const { promisify } = require('util');
-
-const libreConvertAsync = promisify(libre.convert);
+const { execFile } = require('child_process');
 
 const app = express();
 const port = process.env.PORT || 3001;
@@ -47,6 +44,47 @@ const safeDeleteFile = (filePath) => {
   }
 };
 
+/**
+ * แปลง DOCX → PDF โดยเรียก soffice ตรงๆ พร้อม custom profile ที่เปิด CTL Thai
+ */
+function convertToPdf(inputFilePath) {
+  return new Promise((resolve, reject) => {
+    const outDir = path.dirname(inputFilePath);
+    const profilePath = 'file:///tmp/libreoffice-profile';
+
+    const args = [
+      `-env:UserInstallation=${profilePath}`,
+      '--headless',
+      '--norestore',
+      '--convert-to', 'pdf:writer_pdf_Export',
+      '--outdir', outDir,
+      inputFilePath,
+    ];
+
+    console.log(`[Process] Running: soffice ${args.join(' ')}`);
+
+    execFile('/usr/bin/soffice', args, { timeout: 60000 }, (error, stdout, stderr) => {
+      if (stdout) console.log(`[soffice stdout] ${stdout}`);
+      if (stderr) console.log(`[soffice stderr] ${stderr}`);
+
+      if (error) {
+        console.error('[Error] soffice conversion failed:', error);
+        return reject(error);
+      }
+
+      // soffice สร้างไฟล์ PDF ชื่อเดียวกับ input แต่เปลี่ยนนามสกุล
+      const baseName = path.basename(inputFilePath, path.extname(inputFilePath));
+      const pdfPath = path.join(outDir, baseName + '.pdf');
+
+      if (!fs.existsSync(pdfPath)) {
+        return reject(new Error('PDF output file not found after conversion'));
+      }
+
+      resolve(pdfPath);
+    });
+  });
+}
+
 app.post('/api/convert-to-pdf', (req, res) => {
   upload.single('document')(req, res, async (err) => {
     if (err) {
@@ -58,18 +96,12 @@ app.post('/api/convert-to-pdf', (req, res) => {
     }
 
     const inputFilePath = req.file.path;
-    const outputFileName = `${req.file.filename}.pdf`;
-    const outputFilePath = path.join(tempDir, outputFileName);
 
     try {
-      const inputBuffer = fs.readFileSync(inputFilePath);
-
       console.log(`[Process] Converting ${req.file.originalname}...`);
-      const pdfBuffer = await libreConvertAsync(inputBuffer, '.pdf', undefined);
+      const pdfPath = await convertToPdf(inputFilePath);
 
-      fs.writeFileSync(outputFilePath, pdfBuffer);
-
-      res.download(outputFilePath, req.file.originalname.replace(/\.docx?$/, '.pdf'), (downloadErr) => {
+      res.download(pdfPath, req.file.originalname.replace(/\.docx?$/, '.pdf'), (downloadErr) => {
         if (downloadErr) {
           console.error('[Error] Failed to send file to client:', downloadErr);
           if (!res.headersSent) {
@@ -78,7 +110,7 @@ app.post('/api/convert-to-pdf', (req, res) => {
         }
         
         safeDeleteFile(inputFilePath);
-        safeDeleteFile(outputFilePath);
+        safeDeleteFile(pdfPath);
       });
 
     } catch (conversionErr) {
