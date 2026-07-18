@@ -5,6 +5,7 @@ FROM node:20-bullseye-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libreoffice \
     libreoffice-writer \
+    libreoffice-l10n-th \
     fonts-thai-tlwg \
     git \
     fontconfig \
