@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOC2PDF — API Documentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-card: #16161f;
+      --bg-card-hover: #1c1c28;
+      --bg-input: #1a1a26;
+      --border: #2a2a3a;
+      --border-hover: #3a3a5a;
+      --text-primary: #e8e8f0;
+      --text-secondary: #8888a0;
+      --text-muted: #555570;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-bg: rgba(99, 102, 241, 0.1);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.1);
+      --green-border: rgba(34, 197, 94, 0.3);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.1);
+      --red-border: rgba(239, 68, 68, 0.3);
+      --orange: #f59e0b;
+      --orange-bg: rgba(245, 158, 11, 0.1);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.1);
+      --cyan: #06b6d4;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.3);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* =========== HEADER =========== */
+    .header {
+      background: linear-gradient(135deg, #0f0f1a 0%, #1a1030 50%, #0f0f1a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 0 56px;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -20%;
+      width: 60%;
+      height: 200%;
+      background: radial-gradient(ellipse, rgba(99,102,241,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -50%;
+      right: -20%;
+      width: 60%;
+      height: 200%;
+      background: radial-gradient(ellipse, rgba(139,92,246,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-bg);
+      border: 1px solid rgba(99,102,241,0.2);
+      color: var(--accent-hover);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .header h1 {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #e8e8f0 0%, #a5a5c0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header p {
+      font-size: 17px;
+      color: var(--text-secondary);
+      max-width: 600px;
+    }
+    .header-meta {
+      display: flex;
+      gap: 20px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+    .header-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .header-meta-item .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(34,197,94,0.5);
+    }
+    .header-meta-item code {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg-card);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* =========== LAYOUT =========== */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* =========== NAV =========== */
+    .nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-primary);
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+    .nav a:hover, .nav a.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border);
+    }
+
+    /* =========== SECTIONS =========== */
+    .section {
+      margin-bottom: 48px;
+      scroll-margin-top: 80px;
+    }
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title .icon { font-size: 24px; }
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    /* =========== CARDS =========== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: var(--border-hover); }
+
+    /* =========== STATUS PANEL =========== */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .status-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .status-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .status-card.green::before { background: var(--green); }
+    .status-card.blue::before { background: var(--blue); }
+    .status-card.orange::before { background: var(--orange); }
+    .status-card.accent::before { background: var(--accent); }
+    .status-card .label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .status-card .value {
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .status-card .sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* =========== CONNECTION TEST =========== */
+    .test-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 700px) {
+      .test-panel { grid-template-columns: 1fr; }
+    }
+    .test-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .test-card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .test-card .test-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+    .test-result {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      min-height: 80px;
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: var(--text-secondary);
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .test-result.success { border-color: var(--green-border); background: var(--green-bg); color: var(--green); }
+    .test-result.error { border-color: var(--red-border); background: var(--red-bg); color: var(--red); }
+
+    /* =========== BUTTONS =========== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+    .btn:hover { border-color: var(--accent); background: var(--accent-bg); }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-green {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+    .btn-green:hover { background: rgba(34,197,94,0.2); }
+
+    /* =========== ENDPOINT DOCS =========== */
+    .endpoint {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+    .endpoint:hover { border-color: var(--border-hover); }
+    .endpoint-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 24px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .endpoint-header:hover { background: var(--bg-card-hover); }
+    .method {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+    .method.get { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+    .method.post { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
+    .endpoint-path {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+    .endpoint-summary {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+    .endpoint-chevron {
+      color: var(--text-muted);
+      transition: transform 0.2s;
+      font-size: 12px;
+    }
+    .endpoint.open .endpoint-chevron { transform: rotate(180deg); }
+    .endpoint-body {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding: 24px;
+    }
+    .endpoint.open .endpoint-body { display: block; }
+    .endpoint-section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+      margin-top: 24px;
+    }
+    .endpoint-section-title:first-child { margin-top: 0; }
+
+    /* =========== PARAM TABLE =========== */
+    .param-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .param-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .param-table td {
+      padding: 10px 12px;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(42,42,58,0.5);
+      vertical-align: top;
+    }
+    .param-table td:first-child {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--accent-hover);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .param-table .type-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: var(--accent-bg);
+      color: var(--accent-hover);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .param-table .required {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-left: 6px;
+    }
+
+    /* =========== CODE BLOCK =========== */
+    .code-block {
+      background: #0d0d14;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-x: auto;
+      position: relative;
+    }
+    .code-block .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+    }
+    .code-block .copy-btn:hover { color: var(--text-primary); border-color: var(--accent); }
+    .code-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+    .code-tab {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .code-tab:hover { color: var(--text-secondary); }
+    .code-tab.active { background: var(--accent-bg); color: var(--accent-hover); }
+
+    /* =========== RESPONSE CODES =========== */
+    .response-codes {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .response-code {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-input);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .response-code .code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .response-code .code.c200 { background: var(--green-bg); color: var(--green); }
+    .response-code .code.c400 { background: var(--orange-bg); color: var(--orange); }
+    .response-code .code.c500 { background: var(--red-bg); color: var(--red); }
+    .response-code .desc { font-size: 13px; color: var(--text-secondary); }
+
+    /* =========== FILE UPLOAD TESTER =========== */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 40px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+    }
+    .upload-zone .icon { font-size: 40px; margin-bottom: 12px; }
+    .upload-zone .main-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .upload-zone .sub-text {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .url-input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .url-input-group input {
+      flex: 1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      padding: 10px 16px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .url-input-group input:focus { border-color: var(--accent); }
+
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: var(--bg-input);
+      border-radius: 2px;
+      margin-top: 16px;
+      overflow: hidden;
+      display: none;
+    }
+    .progress-bar.active { display: block; }
+    .progress-bar .fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+      border-radius: 2px;
+      transition: width 0.3s;
+      animation: progress-pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes progress-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin-top: 12px;
+    }
+    .file-info .file-icon { font-size: 28px; }
+    .file-info .file-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .file-info .file-size {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .file-info .remove-btn {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 18px;
+      padding: 4px;
+      transition: color 0.2s;
+    }
+    .file-info .remove-btn:hover { color: var(--red); }
+
+    /* =========== LATENCY BADGE =========== */
+    .latency {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .latency.fast { background: var(--green-bg); color: var(--green); }
+    .latency.medium { background: var(--orange-bg); color: var(--orange); }
+    .latency.slow { background: var(--red-bg); color: var(--red); }
+
+    /* =========== FOOTER =========== */
+    .footer {
+      text-align: center;
+      padding: 40px 24px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* =========== ANIMATIONS =========== */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.3s ease; }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    /* =========== RESPONSIVE =========== */
+    @media (max-width: 600px) {
+      .header h1 { font-size: 28px; }
+      .status-grid { grid-template-columns: 1fr 1fr; }
+      .endpoint-summary { display: none; }
+      .url-input-group { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-inner">
+      <div class="header-badge">📄 API Documentation</div>
+      <h1>DOC2PDF Conversion API</h1>
+      <p>Microservice สำหรับแปลงไฟล์ Word (.doc/.docx) เป็น PDF ผ่าน LibreOffice — รองรับภาษาไทยเต็มรูปแบบ</p>
+      <div class="header-meta">
+        <div class="header-meta-item">
+          <div class="dot" id="statusDot"></div>
+          <span id="statusText">กำลังตรวจสอบ...</span>
+        </div>
+        <div class="header-meta-item">
+          <span>🏷</span> <code>v1.0.0</code>
+        </div>
+        <div class="header-meta-item">
+          <span>🐳</span> <code>Docker + LibreOffice</code>
+        </div>
+        <div class="header-meta-item">
+          <span>📍</span> <code>Render.com</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="container">
+
+    <!-- NAV -->
+    <nav class="nav" id="nav">
+      <a href="#status" class="active">📊 สถานะ</a>
+      <a href="#connection">🔌 ทดสอบการเชื่อมต่อ</a>
+      <a href="#endpoints">📡 Endpoints</a>
+      <a href="#playground">🧪 ทดสอบ API</a>
+      <a href="#errors">⚠️ Error Codes</a>
+      <a href="#examples">💻 ตัวอย่างโค้ด</a>
+    </nav>
+
+    <!-- ===== STATUS ===== -->
+    <section class="section" id="status">
+      <h2 class="section-title"><span class="icon">📊</span> Server Status</h2>
+      <p class="section-desc">สถานะปัจจุบันของเซิร์ฟเวอร์ DOC2PDF — อัปเดตแบบ real-time</p>
+
+      <div class="status-grid" id="statusGrid">
+        <div class="status-card green">
+          <div class="label">สถานะ</div>
+          <div class="value" id="srvStatus">—</div>
+          <div class="sub" id="srvUptime">—</div>
+        </div>
+        <div class="status-card blue">
+          <div class="label">Requests ทั้งหมด</div>
+          <div class="value" id="srvRequests">—</div>
+          <div class="sub" id="srvSuccessFail">—</div>
+        </div>
+        <div class="status-card orange">
+          <div class="label">Memory (RSS)</div>
+          <div class="value" id="srvMemory">—</div>
+          <div class="sub" id="srvHeap">—</div>
+        </div>
+        <div class="status-card accent">
+          <div class="label">Node.js</div>
+          <div class="value" id="srvNode">—</div>
+          <div class="sub" id="srvPlatform">—</div>
+        </div>
+      </div>
+
+      <button class="btn btn-green" onclick="fetchStatus()">🔄 รีเฟรชสถานะ</button>
+    </section>
+
+    <!-- ===== CONNECTION TEST ===== -->
+    <section class="section" id="connection">
+      <h2 class="section-title"><span class="icon">🔌</span> ทดสอบการเชื่อมต่อ</h2>
+      <p class="section-desc">ตรวจสอบว่าเซิร์ฟเวอร์ทำงานปกติและพร้อมรับ request</p>
+
+      <div class="url-input-group">
+        <input type="text" id="baseUrl" value="https://doc2pdf-hqxs.onrender.com" placeholder="Base URL ของ DOC2PDF API">
+        <button class="btn" onclick="saveBaseUrl()">💾 บันทึก</button>
+      </div>
+
+      <div class="test-panel">
+        <!-- Health Check -->
+        <div class="test-card">
+          <h3>💚 Health Check</h3>
+          <p class="test-desc">ตรวจสอบว่าเซิร์ฟเวอร์ตอบกลับหรือไม่ — <code>GET /api/health</code></p>
+          <div class="test-result" id="healthResult">กดปุ่มด้านล่างเพื่อทดสอบ...</div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <button class="btn btn-green" onclick="testHealth()" id="healthBtn">▶ ทดสอบ</button>
+            <span id="healthLatency"></span>
+          </div>
+        </div>
+
+        <!-- Status Check -->
+        <div class="test-card">
+          <h3>📊 Status Check</h3>
+          <p class="test-desc">ดึงข้อมูลสถานะเซิร์ฟเวอร์แบบละเอียด — <code>GET /api/status</code></p>
+          <div class="test-result" id="statusResult">กดปุ่มด้านล่างเพื่อทดสอบ...</div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <button class="btn btn-green" onclick="testStatus()" id="statusBtn">▶ ทดสอบ</button>
+            <span id="statusLatency"></span>
+          </div>
+        </div>
+
+        <!-- Ping (Latency) -->
+        <div class="test-card">
+          <h3>🏓 Ping Test</h3>
+          <p class="test-desc">วัดค่า latency ของการเชื่อมต่อ — ส่ง 5 requests ต่อเนื่อง</p>
+          <div class="test-result" id="pingResult">กดปุ่มด้านล่างเพื่อทดสอบ...</div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <button class="btn btn-green" onclick="testPing()" id="pingBtn">▶ ทดสอบ</button>
+            <span id="pingAvg"></span>
+          </div>
+        </div>
+
+        <!-- CORS Test -->
+        <div class="test-card">
+          <h3>🌐 CORS Test</h3>
+          <p class="test-desc">ตรวจสอบว่า CORS headers ถูกตั้งค่าถูกต้องหรือไม่</p>
+          <div class="test-result" id="corsResult">กดปุ่มด้านล่างเพื่อทดสอบ...</div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <button class="btn btn-green" onclick="testCors()" id="corsBtn">▶ ทดสอบ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ENDPOINTS ===== -->
+    <section class="section" id="endpoints">
+      <h2 class="section-title"><span class="icon">📡</span> API Endpoints</h2>
+      <p class="section-desc">รายละเอียดทุก endpoint ที่พร้อมใช้งาน</p>
+
+      <!-- GET /api/health -->
+      <div class="endpoint open" onclick="toggleEndpoint(this, event)">
+        <div class="endpoint-header">
+          <span class="method get">GET</span>
+          <span class="endpoint-path">/api/health</span>
+          <span class="endpoint-summary">ตรวจสอบสถานะเซิร์ฟเวอร์</span>
+          <span class="endpoint-chevron">▼</span>
+        </div>
+        <div class="endpoint-body" onclick="event.stopPropagation()">
+          <p class="endpoint-section-title">รายละเอียด</p>
+          <p style="font-size:14px; color:var(--text-secondary); margin-bottom:16px;">
+            Lightweight health check endpoint — ใช้สำหรับ liveness probe, load balancer, หรือ monitoring ไม่ต้องส่ง parameter ใดๆ
+          </p>
+          <p class="endpoint-section-title">Response — 200 OK</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>{
+  "status": "ok",
+  "timestamp": "2026-07-21T06:00:00.000Z"
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- GET /api/status -->
+      <div class="endpoint" onclick="toggleEndpoint(this, event)">
+        <div class="endpoint-header">
+          <span class="method get">GET</span>
+          <span class="endpoint-path">/api/status</span>
+          <span class="endpoint-summary">ข้อมูลสถานะเซิร์ฟเวอร์แบบละเอียด</span>
+          <span class="endpoint-chevron">▼</span>
+        </div>
+        <div class="endpoint-body" onclick="event.stopPropagation()">
+          <p class="endpoint-section-title">รายละเอียด</p>
+          <p style="font-size:14px; color:var(--text-secondary); margin-bottom:16px;">
+            ดึงข้อมูลสถานะเซิร์ฟเวอร์ ประกอบด้วย uptime, memory usage, request stats, environment info
+          </p>
+          <p class="endpoint-section-title">Response — 200 OK</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>{
+  "status": "ok",
+  "service": "DOC2PDF Conversion API",
+  "version": "1.0.0",
+  "uptime": { "ms": 86400000, "human": "1d 0h 0m 0s" },
+  "memory": {
+    "rss": "85.42 MB",
+    "heapUsed": "32.15 MB",
+    "heapTotal": "48.00 MB"
+  },
+  "requests": { "total": 150, "success": 142, "failed": 8 },
+  "tempFiles": 0,
+  "environment": {
+    "nodeVersion": "v20.x.x",
+    "platform": "linux",
+    "port": "3001"
+  },
+  "timestamp": "2026-07-21T06:00:00.000Z"
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- POST /api/convert-to-pdf -->
+      <div class="endpoint" onclick="toggleEndpoint(this, event)">
+        <div class="endpoint-header">
+          <span class="method post">POST</span>
+          <span class="endpoint-path">/api/convert-to-pdf</span>
+          <span class="endpoint-summary">แปลง DOCX → PDF</span>
+          <span class="endpoint-chevron">▼</span>
+        </div>
+        <div class="endpoint-body" onclick="event.stopPropagation()">
+          <p class="endpoint-section-title">รายละเอียด</p>
+          <p style="font-size:14px; color:var(--text-secondary); margin-bottom:16px;">
+            รับไฟล์ Word (.doc/.docx) แล้วแปลงเป็น PDF ผ่าน LibreOffice headless mode — รองรับภาษาไทย, ฟอนต์ TH SarabunPSK, และ CTL (Complex Text Layout)
+          </p>
+
+          <p class="endpoint-section-title">Request Parameters</p>
+          <table class="param-table">
+            <thead>
+              <tr><th>Parameter</th><th>Type</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>document <span class="required">required</span></td>
+                <td><span class="type-badge">file</span></td>
+                <td style="color:var(--text-secondary)">ไฟล์ .doc หรือ .docx ที่ต้องการแปลง (สูงสุด 20 MB)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p class="endpoint-section-title">Content-Type</p>
+          <div class="code-block" style="padding:12px 16px;">
+            <pre>multipart/form-data</pre>
+          </div>
+
+          <p class="endpoint-section-title">Response — 200 OK</p>
+          <div style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
+            ไฟล์ PDF (binary) พร้อม header:
+          </div>
+          <div class="code-block" style="padding:12px 16px;">
+<pre>Content-Type: application/pdf
+Content-Disposition: attachment; filename="document.pdf"</pre>
+          </div>
+
+          <p class="endpoint-section-title">Response — Error</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>{
+  "success": false,
+  "error": "Only Word documents (.doc, .docx) are allowed"
+}</pre>
+          </div>
+
+          <p class="endpoint-section-title">Limits & Constraints</p>
+          <table class="param-table">
+            <thead>
+              <tr><th>Constraint</th><th>Value</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>File Size</td><td><span class="type-badge">20 MB</span></td><td style="color:var(--text-secondary)">ขนาดไฟล์สูงสุดที่อัปโหลดได้</td></tr>
+              <tr><td>File Type</td><td><span class="type-badge">.doc .docx</span></td><td style="color:var(--text-secondary)">รองรับเฉพาะไฟล์ Word</td></tr>
+              <tr><td>Timeout</td><td><span class="type-badge">60 sec</span></td><td style="color:var(--text-secondary)">LibreOffice conversion timeout</td></tr>
+              <tr><td>Concurrency</td><td><span class="type-badge">1</span></td><td style="color:var(--text-secondary)">ประมวลผลทีละ 1 ไฟล์ (sequential)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PLAYGROUND ===== -->
+    <section class="section" id="playground">
+      <h2 class="section-title"><span class="icon">🧪</span> API Playground</h2>
+      <p class="section-desc">ทดสอบการแปลงไฟล์จริง — อัปโหลด DOCX แล้วรับ PDF กลับมา</p>
+
+      <div class="card">
+        <div class="url-input-group" style="margin-bottom:20px;">
+          <input type="text" id="convertUrl" value="https://doc2pdf-hqxs.onrender.com/api/convert-to-pdf" placeholder="API URL">
+        </div>
+
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="fileInput" accept=".doc,.docx" onchange="handleFileSelect(event)">
+          <div class="icon">📄</div>
+          <div class="main-text">ลากไฟล์มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</div>
+          <div class="sub-text">รองรับ .doc, .docx — ขนาดสูงสุด 20 MB</div>
+        </div>
+
+        <div id="filePreview"></div>
+
+        <div class="progress-bar" id="progressBar">
+          <div class="fill" id="progressFill" style="width: 0%"></div>
+        </div>
+
+        <div style="margin-top:20px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="convertFile()" id="convertBtn" disabled>
+            🔄 แปลงเป็น PDF
+          </button>
+          <span id="convertStatus" style="font-size:13px; color:var(--text-muted);"></span>
+          <span id="convertLatency"></span>
+        </div>
+
+        <div class="test-result" id="convertResult" style="margin-top:16px; display:none;"></div>
+      </div>
+    </section>
+
+    <!-- ===== ERROR CODES ===== -->
+    <section class="section" id="errors">
+      <h2 class="section-title"><span class="icon">⚠️</span> Error Codes & Responses</h2>
+      <p class="section-desc">รายละเอียดของ HTTP status codes ที่อาจได้รับจาก API</p>
+
+      <div class="response-codes">
+        <div class="response-code">
+          <span class="code c200">200</span>
+          <div>
+            <div style="font-weight:600; font-size:14px; margin-bottom:4px;">OK — สำเร็จ</div>
+            <div class="desc">
+              <strong>GET /api/health, /api/status:</strong> JSON response<br>
+              <strong>POST /api/convert-to-pdf:</strong> ไฟล์ PDF (binary) พร้อม Content-Disposition header
+            </div>
+          </div>
+        </div>
+        <div class="response-code">
+          <span class="code c400">400</span>
+          <div>
+            <div style="font-weight:600; font-size:14px; margin-bottom:4px;">Bad Request — ข้อมูลไม่ถูกต้อง</div>
+            <div class="desc">
+              • ไม่ได้ส่งไฟล์มา → <code>No document file provided.</code><br>
+              • ไฟล์ไม่ใช่ Word → <code>Only Word documents (.doc, .docx) are allowed</code><br>
+              • ไฟล์ใหญ่เกิน 20MB → <code>File too large</code>
+            </div>
+          </div>
+        </div>
+        <div class="response-code">
+          <span class="code c500">500</span>
+          <div>
+            <div style="font-weight:600; font-size:14px; margin-bottom:4px;">Internal Server Error — เซิร์ฟเวอร์ขัดข้อง</div>
+            <div class="desc">
+              • LibreOffice แปลงไม่สำเร็จ → <code>An error occurred during document conversion.</code><br>
+              • ส่งไฟล์กลับไม่ได้ → <code>Failed to download the converted file.</code><br>
+              • Timeout (> 60 วินาที) → <code>soffice conversion timeout</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CODE EXAMPLES ===== -->
+    <section class="section" id="examples">
+      <h2 class="section-title"><span class="icon">💻</span> ตัวอย่างโค้ด</h2>
+      <p class="section-desc">ตัวอย่างการเรียกใช้ API ในภาษาต่างๆ</p>
+
+      <!-- cURL -->
+      <div class="card" style="margin-bottom:16px;">
+        <h3 style="font-size:15px; font-weight:600; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+          <span style="font-size:18px;">🖥️</span> cURL
+        </h3>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span style="color:#06b6d4">curl</span> -X POST \
+  -F <span style="color:#f59e0b">"document=@./my-document.docx"</span> \
+  <span style="color:#a78bfa">https://doc2pdf-hqxs.onrender.com/api/convert-to-pdf</span> \
+  --output result.pdf</pre>
+        </div>
+      </div>
+
+      <!-- JavaScript / Next.js -->
+      <div class="card" style="margin-bottom:16px;">
+        <h3 style="font-size:15px; font-weight:600; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+          <span style="font-size:18px;">⚡</span> JavaScript / Next.js (Server-side)
+        </h3>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span style="color:#c084fc">const</span> formData = <span style="color:#c084fc">new</span> <span style="color:#06b6d4">FormData</span>();
+formData.<span style="color:#22c55e">append</span>(<span style="color:#f59e0b">'document'</span>, <span style="color:#c084fc">new</span> <span style="color:#06b6d4">Blob</span>([docxBuffer], {
+  type: <span style="color:#f59e0b">'application/vnd.openxmlformats-officedocument.wordprocessingml.document'</span>
+}), <span style="color:#f59e0b">'document.docx'</span>);
+
+<span style="color:#c084fc">const</span> res = <span style="color:#c084fc">await</span> <span style="color:#22c55e">fetch</span>(<span style="color:#f59e0b">'https://doc2pdf-hqxs.onrender.com/api/convert-to-pdf'</span>, {
+  method: <span style="color:#f59e0b">'POST'</span>,
+  body: formData,
+});
+
+<span style="color:#c084fc">if</span> (!res.ok) <span style="color:#c084fc">throw new</span> <span style="color:#06b6d4">Error</span>(<span style="color:#f59e0b">`Conversion failed: ${</span>res.status<span style="color:#f59e0b">}`</span>);
+
+<span style="color:#c084fc">const</span> pdfBuffer = <span style="color:#c084fc">await</span> res.<span style="color:#22c55e">arrayBuffer</span>();
+<span style="color:#555570">// ส่ง PDF กลับไปยัง client หรือเก็บไว้ใน storage</span></pre>
+        </div>
+      </div>
+
+      <!-- Python -->
+      <div class="card" style="margin-bottom:16px;">
+        <h3 style="font-size:15px; font-weight:600; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+          <span style="font-size:18px;">🐍</span> Python (requests)
+        </h3>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span style="color:#c084fc">import</span> requests
+
+url = <span style="color:#f59e0b">"https://doc2pdf-hqxs.onrender.com/api/convert-to-pdf"</span>
+files = {<span style="color:#f59e0b">"document"</span>: <span style="color:#22c55e">open</span>(<span style="color:#f59e0b">"my-document.docx"</span>, <span style="color:#f59e0b">"rb"</span>)}
+
+response = requests.<span style="color:#22c55e">post</span>(url, files=files)
+
+<span style="color:#c084fc">if</span> response.status_code == <span style="color:#06b6d4">200</span>:
+    <span style="color:#c084fc">with</span> <span style="color:#22c55e">open</span>(<span style="color:#f59e0b">"result.pdf"</span>, <span style="color:#f59e0b">"wb"</span>) <span style="color:#c084fc">as</span> f:
+        f.<span style="color:#22c55e">write</span>(response.content)
+    <span style="color:#22c55e">print</span>(<span style="color:#f59e0b">"✅ แปลงสำเร็จ!"</span>)
+<span style="color:#c084fc">else</span>:
+    <span style="color:#22c55e">print</span>(<span style="color:#f59e0b">f"❌ Error: {</span>response.<span style="color:#22c55e">json</span>()<span style="color:#f59e0b">}"</span>)</pre>
+        </div>
+      </div>
+
+      <!-- PHP -->
+      <div class="card">
+        <h3 style="font-size:15px; font-weight:600; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+          <span style="font-size:18px;">🐘</span> PHP (cURL)
+        </h3>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre><span style="color:#c084fc">$ch</span> = <span style="color:#22c55e">curl_init</span>();
+<span style="color:#22c55e">curl_setopt_array</span>(<span style="color:#c084fc">$ch</span>, [
+    CURLOPT_URL => <span style="color:#f59e0b">"https://doc2pdf-hqxs.onrender.com/api/convert-to-pdf"</span>,
+    CURLOPT_POST => <span style="color:#06b6d4">true</span>,
+    CURLOPT_RETURNTRANSFER => <span style="color:#06b6d4">true</span>,
+    CURLOPT_POSTFIELDS => [
+        <span style="color:#f59e0b">"document"</span> => <span style="color:#c084fc">new</span> <span style="color:#06b6d4">CURLFile</span>(<span style="color:#f59e0b">"my-document.docx"</span>)
+    ]
+]);
+
+<span style="color:#c084fc">$pdf</span> = <span style="color:#22c55e">curl_exec</span>(<span style="color:#c084fc">$ch</span>);
+<span style="color:#22c55e">file_put_contents</span>(<span style="color:#f59e0b">"result.pdf"</span>, <span style="color:#c084fc">$pdf</span>);
+<span style="color:#22c55e">curl_close</span>(<span style="color:#c084fc">$ch</span>);</pre>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    DOC2PDF Conversion API v1.0.0 — Powered by LibreOffice + Node.js on Docker
+  </div>
+
+  <script>
+    // ===========================
+    // State
+    // ===========================
+    let selectedFile = null;
+
+    function getBaseUrl() {
+      return document.getElementById('baseUrl').value.replace(/\/+$/, '');
+    }
+
+    function saveBaseUrl() {
+      const url = getBaseUrl();
+      document.getElementById('convertUrl').value = url + '/api/convert-to-pdf';
+      localStorage.setItem('doc2pdf_baseurl', url);
+      fetchStatus();
+    }
+
+    // ===========================
+    // Status Dashboard
+    // ===========================
+    async function fetchStatus() {
+      const base = getBaseUrl();
+      try {
+        const res = await fetch(base + '/api/status');
+        const data = await res.json();
+
+        document.getElementById('srvStatus').textContent = data.status === 'ok' ? '🟢 Online' : '🔴 Offline';
+        document.getElementById('srvUptime').textContent = 'Uptime: ' + data.uptime.human;
+        document.getElementById('srvRequests').textContent = data.requests.total;
+        document.getElementById('srvSuccessFail').textContent = `✅ ${data.requests.success} สำเร็จ  ❌ ${data.requests.failed} ล้มเหลว`;
+        document.getElementById('srvMemory').textContent = data.memory.rss;
+        document.getElementById('srvHeap').textContent = `Heap: ${data.memory.heapUsed} / ${data.memory.heapTotal}`;
+        document.getElementById('srvNode').textContent = data.environment.nodeVersion;
+        document.getElementById('srvPlatform').textContent = `${data.environment.platform} :${data.environment.port}`;
+
+        document.getElementById('statusDot').style.background = '#22c55e';
+        document.getElementById('statusDot').style.boxShadow = '0 0 8px rgba(34,197,94,0.5)';
+        document.getElementById('statusText').textContent = 'Online';
+      } catch (e) {
+        document.getElementById('srvStatus').textContent = '🔴 Offline';
+        document.getElementById('statusDot').style.background = '#ef4444';
+        document.getElementById('statusDot').style.boxShadow = '0 0 8px rgba(239,68,68,0.5)';
+        document.getElementById('statusText').textContent = 'Offline';
+      }
+    }
+
+    // ===========================
+    // Connection Tests
+    // ===========================
+    async function testHealth() {
+      const el = document.getElementById('healthResult');
+      const latencyEl = document.getElementById('healthLatency');
+      const btn = document.getElementById('healthBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> กำลังทดสอบ...';
+      el.className = 'test-result';
+      el.textContent = 'กำลังส่ง request...';
+
+      const base = getBaseUrl();
+      const start = performance.now();
+
+      try {
+        const res = await fetch(base + '/api/health');
+        const ms = Math.round(performance.now() - start);
+        const data = await res.json();
+
+        el.className = 'test-result success fade-in';
+        el.textContent = `✅ Health Check ผ่าน!\n\n${JSON.stringify(data, null, 2)}`;
+        latencyEl.innerHTML = `<span class="latency ${ms < 500 ? 'fast' : ms < 2000 ? 'medium' : 'slow'}">${ms}ms</span>`;
+      } catch (e) {
+        const ms = Math.round(performance.now() - start);
+        el.className = 'test-result error fade-in';
+        el.textContent = `❌ เชื่อมต่อไม่ได้\n\nError: ${e.message}\n\nตรวจสอบ:\n• URL ถูกต้องหรือไม่\n• เซิร์ฟเวอร์ทำงานอยู่หรือไม่\n• CORS อนุญาตหรือไม่`;
+        latencyEl.innerHTML = `<span class="latency slow">${ms}ms</span>`;
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '▶ ทดสอบ';
+    }
+
+    async function testStatus() {
+      const el = document.getElementById('statusResult');
+      const latencyEl = document.getElementById('statusLatency');
+      const btn = document.getElementById('statusBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> กำลังทดสอบ...';
+      el.className = 'test-result';
+
+      const base = getBaseUrl();
+      const start = performance.now();
+
+      try {
+        const res = await fetch(base + '/api/status');
+        const ms = Math.round(performance.now() - start);
+        const data = await res.json();
+
+        el.className = 'test-result success fade-in';
+        el.textContent = `✅ Status Check ผ่าน!\n\n${JSON.stringify(data, null, 2)}`;
+        latencyEl.innerHTML = `<span class="latency ${ms < 500 ? 'fast' : ms < 2000 ? 'medium' : 'slow'}">${ms}ms</span>`;
+      } catch (e) {
+        el.className = 'test-result error fade-in';
+        el.textContent = `❌ ดึงข้อมูลสถานะไม่ได้\n\nError: ${e.message}`;
+        latencyEl.innerHTML = `<span class="latency slow">—</span>`;
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '▶ ทดสอบ';
+    }
+
+    async function testPing() {
+      const el = document.getElementById('pingResult');
+      const avgEl = document.getElementById('pingAvg');
+      const btn = document.getElementById('pingBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> กำลังทดสอบ...';
+      el.className = 'test-result';
+      el.textContent = '';
+
+      const base = getBaseUrl();
+      const results = [];
+      let text = '🏓 Ping Test Results\n' + '─'.repeat(40) + '\n';
+
+      for (let i = 0; i < 5; i++) {
+        const start = performance.now();
+        try {
+          await fetch(base + '/api/health');
+          const ms = Math.round(performance.now() - start);
+          results.push(ms);
+          text += `  Ping #${i + 1}: ${ms}ms ✅\n`;
+        } catch (e) {
+          text += `  Ping #${i + 1}: FAILED ❌\n`;
+        }
+        el.textContent = text;
+      }
+
+      if (results.length > 0) {
+        const avg = Math.round(results.reduce((a, b) => a + b, 0) / results.length);
+        const min = Math.min(...results);
+        const max = Math.max(...results);
+        text += '─'.repeat(40) + '\n';
+        text += `  Avg: ${avg}ms | Min: ${min}ms | Max: ${max}ms`;
+        el.className = 'test-result success fade-in';
+        avgEl.innerHTML = `<span class="latency ${avg < 500 ? 'fast' : avg < 2000 ? 'medium' : 'slow'}">Avg ${avg}ms</span>`;
+      } else {
+        text += '\n❌ ไม่สามารถ ping ได้';
+        el.className = 'test-result error fade-in';
+        avgEl.innerHTML = '';
+      }
+
+      el.textContent = text;
+      btn.disabled = false;
+      btn.innerHTML = '▶ ทดสอบ';
+    }
+
+    async function testCors() {
+      const el = document.getElementById('corsResult');
+      const btn = document.getElementById('corsBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> กำลังทดสอบ...';
+
+      const base = getBaseUrl();
+
+      try {
+        const res = await fetch(base + '/api/health', { method: 'OPTIONS' });
+        const headers = {};
+        res.headers.forEach((v, k) => { headers[k] = v; });
+
+        const corsOrigin = res.headers.get('access-control-allow-origin');
+        const corsMethods = res.headers.get('access-control-allow-methods');
+        const corsHeaders = res.headers.get('access-control-allow-headers');
+
+        let text = '🌐 CORS Headers\n' + '─'.repeat(40) + '\n';
+        text += `  Access-Control-Allow-Origin:  ${corsOrigin || '❌ ไม่มี'}\n`;
+        text += `  Access-Control-Allow-Methods: ${corsMethods || '❌ ไม่มี'}\n`;
+        text += `  Access-Control-Allow-Headers: ${corsHeaders || '❌ ไม่มี'}\n`;
+        text += '─'.repeat(40) + '\n';
+
+        if (corsOrigin) {
+          text += `  ✅ CORS ถูกตั้งค่าแล้ว — อนุญาต origin: ${corsOrigin}`;
+          el.className = 'test-result success fade-in';
+        } else {
+          text += '  ⚠️ CORS headers ไม่พบ — อาจไม่อนุญาต cross-origin requests';
+          el.className = 'test-result error fade-in';
+        }
+
+        el.textContent = text;
+      } catch (e) {
+        el.className = 'test-result error fade-in';
+        el.textContent = `❌ CORS test ล้มเหลว\n\nError: ${e.message}`;
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '▶ ทดสอบ';
+    }
+
+    // ===========================
+    // File Upload & Conversion
+    // ===========================
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      selectedFile = file;
+      showFilePreview(file);
+      document.getElementById('convertBtn').disabled = false;
+    }
+
+    function showFilePreview(file) {
+      const preview = document.getElementById('filePreview');
+      const size = file.size < 1024 * 1024
+        ? (file.size / 1024).toFixed(1) + ' KB'
+        : (file.size / 1024 / 1024).toFixed(2) + ' MB';
+
+      preview.innerHTML = `
+        <div class="file-info fade-in">
+          <span class="file-icon">📄</span>
+          <div>
+            <div class="file-name">${file.name}</div>
+            <div class="file-size">${size}</div>
+          </div>
+          <button class="remove-btn" onclick="removeFile()" title="ลบไฟล์">✕</button>
+        </div>
+      `;
+    }
+
+    function removeFile() {
+      selectedFile = null;
+      document.getElementById('fileInput').value = '';
+      document.getElementById('filePreview').innerHTML = '';
+      document.getElementById('convertBtn').disabled = true;
+      document.getElementById('convertResult').style.display = 'none';
+    }
+
+    async function convertFile() {
+      if (!selectedFile) return;
+
+      const btn = document.getElementById('convertBtn');
+      const statusEl = document.getElementById('convertStatus');
+      const latencyEl = document.getElementById('convertLatency');
+      const resultEl = document.getElementById('convertResult');
+      const progressBar = document.getElementById('progressBar');
+      const progressFill = document.getElementById('progressFill');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> กำลังแปลง...';
+      statusEl.textContent = 'กำลังส่งไฟล์ไปยังเซิร์ฟเวอร์...';
+      progressBar.classList.add('active');
+      progressFill.style.width = '30%';
+      resultEl.style.display = 'none';
+
+      const url = document.getElementById('convertUrl').value;
+      const formData = new FormData();
+      formData.append('document', selectedFile);
+
+      const start = performance.now();
+
+      try {
+        statusEl.textContent = 'กำลังแปลง DOCX → PDF...';
+        progressFill.style.width = '60%';
+
+        const res = await fetch(url, { method: 'POST', body: formData });
+        const ms = Math.round(performance.now() - start);
+
+        progressFill.style.width = '100%';
+
+        if (res.ok) {
+          const blob = await res.blob();
+          const downloadUrl = URL.createObjectURL(blob);
+          const fileName = selectedFile.name.replace(/\.docx?$/i, '.pdf');
+
+          // Auto download
+          const a = document.createElement('a');
+          a.href = downloadUrl;
+          a.download = fileName;
+          a.click();
+
+          resultEl.className = 'test-result success fade-in';
+          resultEl.style.display = 'block';
+          resultEl.textContent = `✅ แปลงสำเร็จ!\n\nไฟล์: ${fileName}\nขนาด: ${(blob.size / 1024).toFixed(1)} KB\nเวลา: ${ms}ms\n\n📥 ไฟล์ถูกดาวน์โหลดอัตโนมัติ`;
+          statusEl.textContent = '✅ แปลงสำเร็จ!';
+          latencyEl.innerHTML = `<span class="latency ${ms < 5000 ? 'fast' : ms < 15000 ? 'medium' : 'slow'}">${(ms/1000).toFixed(1)}s</span>`;
+        } else {
+          const errData = await res.json().catch(() => ({ error: res.statusText }));
+          resultEl.className = 'test-result error fade-in';
+          resultEl.style.display = 'block';
+          resultEl.textContent = `❌ แปลงไม่สำเร็จ (HTTP ${res.status})\n\n${JSON.stringify(errData, null, 2)}`;
+          statusEl.textContent = '❌ แปลงไม่สำเร็จ';
+          latencyEl.innerHTML = `<span class="latency slow">${ms}ms</span>`;
+        }
+      } catch (e) {
+        const ms = Math.round(performance.now() - start);
+        resultEl.className = 'test-result error fade-in';
+        resultEl.style.display = 'block';
+        resultEl.textContent = `❌ เกิดข้อผิดพลาด\n\nError: ${e.message}\n\nตรวจสอบ:\n• URL ถูกต้องหรือไม่\n• เซิร์ฟเวอร์ทำงานอยู่หรือไม่\n• ไฟล์ถูกประเภทหรือไม่ (.doc/.docx)`;
+        statusEl.textContent = '❌ เกิดข้อผิดพลาด';
+        latencyEl.innerHTML = `<span class="latency slow">${ms}ms</span>`;
+      }
+
+      setTimeout(() => {
+        progressBar.classList.remove('active');
+        progressFill.style.width = '0%';
+      }, 1000);
+
+      btn.disabled = false;
+      btn.innerHTML = '🔄 แปลงเป็น PDF';
+    }
+
+    // ===========================
+    // Drag & Drop
+    // ===========================
+    const uploadZone = document.getElementById('uploadZone');
+    uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+    uploadZone.addEventListener('dragleave', () => { uploadZone.classList.remove('dragover'); });
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        selectedFile = e.dataTransfer.files[0];
+        showFilePreview(selectedFile);
+        document.getElementById('convertBtn').disabled = false;
+      }
+    });
+
+    // ===========================
+    // Endpoint Toggle
+    // ===========================
+    function toggleEndpoint(el, event) {
+      if (event.target.closest('.endpoint-body')) return;
+      el.classList.toggle('open');
+    }
+
+    // ===========================
+    // Copy Code
+    // ===========================
+    function copyCode(btn) {
+      const pre = btn.closest('.code-block').querySelector('pre');
+      navigator.clipboard.writeText(pre.textContent).then(() => {
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+      });
+    }
+
+    // ===========================
+    // Navigation Highlight
+    // ===========================
+    const navLinks = document.querySelectorAll('.nav a');
+    const sections = document.querySelectorAll('.section');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 120) current = sec.id;
+      });
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // ===========================
+    // Init
+    // ===========================
+    const savedUrl = localStorage.getItem('doc2pdf_baseurl');
+    if (savedUrl) {
+      document.getElementById('baseUrl').value = savedUrl;
+      document.getElementById('convertUrl').value = savedUrl + '/api/convert-to-pdf';
+    }
+    fetchStatus();
+  </script>
+
+</body>
+</html>

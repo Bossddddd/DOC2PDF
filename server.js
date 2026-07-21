@@ -6,6 +6,77 @@ const { execFile } = require('child_process');
 
 const app = express();
 const port = process.env.PORT || 3001;
+const startTime = Date.now();
+let requestCount = 0;
+let successCount = 0;
+let failCount = 0;
+
+// CORS — allow requests from any origin (for API docs testing)
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+
+// Serve static docs page
+app.use(express.static(path.join(__dirname, 'public')));
+
+// ========================
+// Health Check & Status
+// ========================
+
+/** GET /api/health — lightweight liveness probe */
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+/** GET /api/status — detailed server status */
+app.get('/api/status', (req, res) => {
+  const uptimeMs = Date.now() - startTime;
+  const mem = process.memoryUsage();
+  const tempFiles = fs.readdirSync(path.join(__dirname, 'temp')).length;
+
+  res.json({
+    status: 'ok',
+    service: 'DOC2PDF Conversion API',
+    version: '1.0.0',
+    uptime: {
+      ms: uptimeMs,
+      human: formatUptime(uptimeMs),
+    },
+    memory: {
+      rss: formatBytes(mem.rss),
+      heapUsed: formatBytes(mem.heapUsed),
+      heapTotal: formatBytes(mem.heapTotal),
+    },
+    requests: {
+      total: requestCount,
+      success: successCount,
+      failed: failCount,
+    },
+    tempFiles,
+    environment: {
+      nodeVersion: process.version,
+      platform: process.platform,
+      port,
+    },
+    timestamp: new Date().toISOString(),
+  });
+});
+
+function formatUptime(ms) {
+  const s = Math.floor(ms / 1000) % 60;
+  const m = Math.floor(ms / 60000) % 60;
+  const h = Math.floor(ms / 3600000) % 24;
+  const d = Math.floor(ms / 86400000);
+  return `${d}d ${h}h ${m}m ${s}s`;
+}
+
+function formatBytes(bytes) {
+  return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+}
 
 // Ensure temp directory exists
 const tempDir = path.join(__dirname, 'temp');
@@ -86,8 +157,10 @@ function convertToPdf(inputFilePath) {
 }
 
 app.post('/api/convert-to-pdf', (req, res) => {
+  requestCount++;
   upload.single('document')(req, res, async (err) => {
     if (err) {
+      failCount++;
       return res.status(400).json({ success: false, error: err.message });
     }
 
@@ -101,6 +174,7 @@ app.post('/api/convert-to-pdf', (req, res) => {
       console.log(`[Process] Converting ${req.file.originalname}...`);
       const pdfPath = await convertToPdf(inputFilePath);
 
+      successCount++;
       res.download(pdfPath, req.file.originalname.replace(/\.docx?$/, '.pdf'), (downloadErr) => {
         if (downloadErr) {
           console.error('[Error] Failed to send file to client:', downloadErr);
@@ -114,6 +188,7 @@ app.post('/api/convert-to-pdf', (req, res) => {
       });
 
     } catch (conversionErr) {
+      failCount++;
       console.error('[Error] Document conversion failed:', conversionErr);
       safeDeleteFile(inputFilePath);
       return res.status(500).json({ success: false, error: 'An error occurred during document conversion.' });
