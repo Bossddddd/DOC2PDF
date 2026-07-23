@@ -1,9 +1,8 @@
 # ใช้ Node.js เวอร์ชันล่าสุดเป็นฐาน
 FROM node:20-bullseye-slim
 
-# อัปเดตระบบและติดตั้ง LibreOffice พร้อมแพ็กเกจภาษาไทย
+# อัปเดตระบบและติดตั้ง LibreOffice Writer เท่านั้น (ไม่ติดตั้ง Calc, Impress, Draw)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libreoffice \
     libreoffice-writer \
     libreoffice-l10n-th \
     libthai0 \
@@ -11,7 +10,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     hunspell-th \
     fontconfig \
     ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+    && apt-get purge -y libreoffice-calc libreoffice-impress libreoffice-draw 2>/dev/null || true \
+    && apt-get autoremove -y \
+    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* \
+    && rm -rf /usr/share/doc /usr/share/man
 
 # กำหนดโฟลเดอร์ทำงานภายใน Docker
 WORKDIR /app
@@ -61,8 +63,12 @@ RUN npm install --production
 # คัดลอกโค้ดทั้งหมดในโฟลเดอร์เราไปใส่ใน Docker
 COPY . .
 
-# กำหนด Port
+# สร้าง temp directory สำหรับ conversion (ใช้ /dev/shm สำหรับ RAM-backed I/O)
+RUN mkdir -p /dev/shm/doc2pdf-temp
+
+# ตั้ง TEMP_DIR ให้ใช้ RAM disk แทน disk ปกติ
 ENV PORT=3001
+ENV TEMP_DIR=/dev/shm/doc2pdf-temp
 EXPOSE 3001
 
 # คำสั่งสำหรับเริ่มการทำงานของเซิร์ฟเวอร์
